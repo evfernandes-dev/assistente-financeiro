@@ -2,10 +2,6 @@
 
 Telegram bot that records expenses and income from text or voice, answers questions and generates monthly reports. It replies in Brazilian Portuguese.
 
-## How it works
-
-Telegram → FastAPI → Whisper transcription → LLM intent extraction → validation → PostgreSQL → reply.
-
 ## Run
 
 ```powershell

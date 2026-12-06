@@ -2,10 +2,6 @@
 
 Telegram bot that records expenses and income from text or voice, answers questions and generates monthly reports. It replies in Brazilian Portuguese.
 
-## Stack
-
-Python 3.11+ · FastAPI · Telegram Bot API · Groq (Qwen + Whisper) · Neon PostgreSQL · pytest
-
 ## How it works
 
 Telegram → FastAPI → Whisper transcription → LLM intent extraction → validation → PostgreSQL → reply.

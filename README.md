@@ -2,21 +2,6 @@
 
 Telegram bot that records expenses and income from text or voice, answers questions and generates monthly reports. It replies in Brazilian Portuguese.
 
-## Run
-
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-Copy-Item .env.example .env
-```
-
-Fill `.env`, apply `database/schema.sql` in Neon, then run:
-
-```powershell
-uvicorn app.main:app --reload
-```
-
 ## Tests
 
 ```powershell

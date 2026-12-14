@@ -85,6 +85,13 @@ async def test_reentrega_nao_repete_alteracoes() -> None:
     await deliver({**update, "update_id": 2})
     assert len(repo.transactions) == len(repo.audit) == len(telegram.messages) == 2
 
+    groq.content = {"intent": "delete"}
+    delete = {**_text_update("apaga o último gasto"), "update_id": 3}
+    await deliver(delete)
+    await deliver(delete)
+    assert sum(t.status == "deleted" for t in repo.transactions) == 1
+    assert len(repo.audit) == len(telegram.messages) == 3
+
 
 async def test_processa_audio_ate_criar_lancamento() -> None:
     repo = InMemoryRepository()

@@ -1,34 +1,32 @@
 # Finance Assistant
 
-Telegram bot that records expenses and income from text or voice, answers questions and generates monthly reports in Brazilian Portuguese.
+A FastAPI Telegram bot for tracking expenses and income in Brazilian Portuguese.
+It uses Groq for voice transcription and intent extraction, validates entries
+and stores them in PostgreSQL for queries and monthly reports.
 
-## How it works
+## Local setup
 
-text/voice → FastAPI → Whisper transcription → LLM extracts the entry → validation → PostgreSQL → reply.
+Use Python 3.11 or later. The tests run offline with fake services.
 
-## Stack
-
-`Python 3.11+` · `FastAPI` · `Telegram Bot API` · `Groq (Qwen + Whisper)` · `Neon PostgreSQL` · `pytest`
-
-## Run
-
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+```sh
+python -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-Copy-Item .env.example .env
+pytest
 ```
 
-Fill `.env`, apply `database/schema.sql` in Neon, then run:
+For the bot, copy [.env.example](.env.example) to `.env` and set the Telegram
+token, webhook secret, Groq API key and database URL. Apply the
+[SQL schema](database/schema.sql) to PostgreSQL, including existing databases.
+PostgreSQL saves the Telegram update ID and the ledger change in one transaction.
+Retries can still call the model, but each update changes the ledger only once.
 
-```powershell
+```sh
 uvicorn app.main:app --reload
 ```
 
-The bot needs an always-on host such as Render, Railway or Fly.io.
+Register the public HTTPS URL ending in `/telegram/webhook` with Telegram's
+`setWebhook`, using the same `secret_token` as `TELEGRAM_WEBHOOK_SECRET`.
+Check `GET /health` for service status.
 
-## Tests
-
-```powershell
-pytest
-```
+[MIT license](LICENSE)

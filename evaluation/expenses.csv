@@ -1,0 +1,145 @@
+split;category;text
+train;Alimentação;mercado 87,50
+train;Alimentação;paguei 25 no almoço
+train;Alimentação;pizza de 45 reais
+train;Alimentação;compras no supermercado 154
+train;Alimentação;15 de lanche
+train;Alimentação;padaria deu 12 reais
+train;Alimentação;jantar no restaurante 60
+train;Alimentação;café e pão 8,50
+train;Alimentação;hortifruti 36
+train;Alimentação;gastei 29 com marmita
+train;Alimentação;feira de verduras 50
+train;Alimentação;hambúrguer 23 reais
+test;Alimentação;almocei no self service por 32
+test;Alimentação;deu 17 na padaria hoje
+test;Alimentação;gastei 54 no mercado do bairro
+test;Alimentação;pedi sushi por 66 reais
+test;Alimentação;tapioca e suco 11
+test;Alimentação;jantamos fora ontem 90
+train;Transporte;uber 18 reais
+train;Transporte;passagem de ônibus 5
+train;Transporte;paguei 30 no táxi
+train;Transporte;meti 100 de gasolina
+train;Transporte;metrô 4,50
+train;Transporte;corrida de aplicativo 24
+train;Transporte;estacionamento 12
+train;Transporte;abasteci o carro 120
+train;Transporte;bilhete de trem 6 reais
+train;Transporte;pedágio deu 9
+train;Transporte;passagens de van 30
+train;Transporte;recarga do cartão de ônibus 50
+test;Transporte;uber até a faculdade 14,50
+test;Transporte;gastei 170 no posto de gasolina
+test;Transporte;paguei o estacionamento do shopping 16
+test;Transporte;ida de mototáxi 9
+test;Transporte;abastecimento com etanol 95
+test;Transporte;peguei um ônibus pro centro 4,30
+train;Moradia;aluguel 900
+train;Moradia;conta de luz 124
+train;Moradia;condomínio do mês 320
+train;Moradia;botijão de gás 95
+train;Moradia;boleto de água 55
+train;Moradia;paguei o encanador 180
+train;Moradia;internet de casa 89
+train;Moradia;reparo da torneira 40
+train;Moradia;energia elétrica 135
+train;Moradia;pintura do apartamento 450
+train;Moradia;faxina de casa 100
+train;Moradia;paguei 210 de IPTU
+test;Moradia;paguei 1100 pelo aluguel do apê
+test;Moradia;a luz de casa veio 94
+test;Moradia;taxa extra de condomínio 70
+test;Moradia;chaveiro da residência 35
+test;Moradia;conserto do telhado 320
+test;Moradia;compramos um chuveiro por 88
+train;Saúde;farmácia 40
+train;Saúde;paguei 120 na consulta médica
+train;Saúde;dentista deu 90
+train;Saúde;plano de saúde 310
+train;Saúde;comprei remédio por 25
+train;Saúde;exame de sangue 70
+train;Saúde;fisioterapia 85
+train;Saúde;sessão de terapia 100
+train;Saúde;óculos de grau 350
+train;Saúde;vacina 145
+train;Saúde;consulta com oftalmologista 180
+train;Saúde;gastei 35 em medicamentos
+test;Saúde;remédios na farmácia 53
+test;Saúde;consulta no dentista 180
+test;Saúde;paguei 95 de fisioterapia ontem
+test;Saúde;ultrassom 240
+test;Saúde;antibiótico 42,90
+test;Saúde;psicóloga 150
+train;Educação;mensalidade da faculdade 450
+train;Educação;livros didáticos 85
+train;Educação;curso de inglês 150
+train;Educação;material escolar 60
+train;Educação;aula de reforço 40
+train;Educação;matrícula na escola 300
+train;Educação;paguei 25 na apostila
+train;Educação;caderno e lápis 18
+train;Educação;curso online de programação 70
+train;Educação;taxa de vestibular 90
+train;Educação;aula particular de matemática 65
+train;Educação;pós graduação 220
+test;Educação;boleto da faculdade 570
+test;Educação;comprei material escolar por 75
+test;Educação;paguei 49 num curso de python
+test;Educação;duas aulas de francês 140
+test;Educação;inscrição no enem 85
+test;Educação;livro de cálculo 63
+train;Lazer;cinema 32
+train;Lazer;ingresso pro show 120
+train;Lazer;passeio de barco 60
+train;Lazer;teatro 45
+train;Lazer;jogo de videogame 90
+train;Lazer;festa 80
+train;Lazer;entrada do museu 15
+train;Lazer;parque de diversões 70
+train;Lazer;boliche 35
+train;Lazer;ingresso para o estádio 55
+train;Lazer;karaokê 30
+train;Lazer;fui ao festival 100
+test;Lazer;dois ingressos de cinema 48
+test;Lazer;paguei 90 no show de ontem
+test;Lazer;levei a família ao teatro 120
+test;Lazer;partida de sinuca 20
+test;Lazer;entrada no zoológico 18
+test;Lazer;comprei um jogo na steam por 37
+train;Assinaturas;mensalidade netflix 40
+train;Assinaturas;spotify premium 22
+train;Assinaturas;assinatura do jornal 15
+train;Assinaturas;streaming mensal 30
+train;Assinaturas;plano anual do aplicativo 99
+train;Assinaturas;renovação do prime video 20
+train;Assinaturas;paguei o youtube premium 25
+train;Assinaturas;assinatura da revista 12
+train;Assinaturas;icloud mensal 5
+train;Assinaturas;assinatura de música 18
+train;Assinaturas;mensalidade do disney plus 28
+train;Assinaturas;assinatura de software 39
+test;Assinaturas;netflix cobrou 45,90
+test;Assinaturas;renovei o spotify por 24
+test;Assinaturas;assinatura anual da revista 110
+test;Assinaturas;mensalidade da plataforma de filmes 36
+test;Assinaturas;hbo max todo mês 35
+test;Assinaturas;renovação do armazenamento em nuvem 12
+train;Outros;presente de aniversário 50
+train;Outros;paguei taxa bancária 12
+train;Outros;corte de cabelo 30
+train;Outros;roupa nova 90
+train;Outros;doação 20
+train;Outros;ração do gato 55
+train;Outros;comprei uma mochila 85
+train;Outros;envio pelos correios 17
+train;Outros;tênis 160
+train;Outros;troca de bateria do celular 120
+train;Outros;manicure 40
+train;Outros;segunda via de documento 35
+test;Outros;dei um presente de casamento de 150
+test;Outros;cortei o cabelo por 35
+test;Outros;paguei 64 na ração do cachorro
+test;Outros;camiseta por 48
+test;Outros;tarifa do banco 9
+test;Outros;comprei um guarda-chuva por 25

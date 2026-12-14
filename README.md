@@ -1,34 +1,57 @@
 # Finance Assistant
 
-Telegram bot that records expenses and income from text or voice, answers questions and generates monthly reports in Brazilian Portuguese.
+A FastAPI Telegram bot for tracking expenses and income in Brazilian Portuguese.
+It uses Groq for voice transcription and intent extraction, validates entries
+and stores them in PostgreSQL for queries and monthly reports.
 
-## How it works
+## Local setup
 
-text/voice → FastAPI → Whisper transcription → LLM extracts the entry → validation → PostgreSQL → reply.
+Use Python 3.11 or later. The tests run offline with fake services.
 
-## Stack
-
-`Python 3.11+` · `FastAPI` · `Telegram Bot API` · `Groq (Qwen + Whisper)` · `Neon PostgreSQL` · `pytest`
-
-## Run
-
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+```sh
+python -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-Copy-Item .env.example .env
+pytest
 ```
 
-Fill `.env`, apply `database/schema.sql` in Neon, then run:
+For the bot, copy [.env.example](.env.example) to `.env` and set the Telegram
+token, webhook secret, Groq API key and database URL. Apply the
+[SQL schema](database/schema.sql) to PostgreSQL, including existing databases.
+PostgreSQL saves the Telegram update ID and the ledger change in one transaction.
+Retries can still call the model, but each update changes the ledger only once.
 
-```powershell
+```sh
 uvicorn app.main:app --reload
 ```
 
-The bot needs an always-on host such as Render, Railway or Fly.io.
+Register the public HTTPS URL ending in `/telegram/webhook` with Telegram's
+`setWebhook`, using the same `secret_token` as `TELEGRAM_WEBHOOK_SECRET`.
+Check `GET /health` for service status.
 
-## Tests
+## Optional offline comparison
 
-```powershell
-pytest
+The [dataset](evaluation/expenses.csv) contains 96 training and 48 held-out
+synthetic Portuguese messages across eight expense categories. Download
+[Qwen2.5-1.5B Instruct Q4_K_M][model] and run from the project root on
+Python 3.12 (CPU, C++ compiler required for the source build).
+
+```sh
+pip install scikit-learn==1.7.2 llama-cpp-python==0.3.19
+python -m evaluation.compare path/to/model.gguf
 ```
+
+| Classifier | Correct | Macro F1 |
+| --- | ---: | ---: |
+| TF-IDF + logistic regression | 33/48 | 0.701 |
+| Zero-shot Qwen, numeric choices | 12/48 | 0.190 |
+| Zero-shot Qwen, category names | 38/48 | 0.785 |
+
+Four-fold cross-validation selected `C=0.1`. The classifier labeled a ride to
+college as education. The exploratory name prompt, tested after seeing the
+numeric results, labeled condo fees as Other. These scores describe only
+this synthetic split.
+
+[model]: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf
+
+[MIT license](LICENSE)

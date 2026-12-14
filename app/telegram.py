@@ -172,8 +172,10 @@ async def handle_telegram_update(
             source=source,
             repo=repo,
             groq=groq,
+            telegram_update_id=update.get("update_id"),
         )
-        await telegram.send_message(chat_id, reply)
+        if reply:
+            await telegram.send_message(chat_id, reply)
     except Exception:
         logger.exception("handle_telegram_update falhou")
         try:

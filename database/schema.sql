@@ -8,6 +8,12 @@ create table if not exists users (
   created_at timestamptz not null default now()
 );
 
+create table if not exists telegram_updates (
+  user_id uuid not null references users(id) on delete cascade,
+  update_id bigint not null,
+  primary key (user_id, update_id)
+);
+
 create table if not exists categories (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users(id) on delete cascade,

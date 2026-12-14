@@ -6,6 +6,7 @@ import json
 import logging
 import math
 import re
+from contextlib import nullcontext
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -244,6 +245,7 @@ async def handle_financial_message(
     source: str,
     repo: FinanceRepository,
     groq: GroqClient,
+    telegram_update_id: int | None = None,
 ) -> str:
     text = text.strip()[:MAX_TEXT_LENGTH]
     today = today_in_timezone(user.timezone)
@@ -254,6 +256,27 @@ async def handle_financial_message(
         logger.exception("extract_intent falhou")
         return "⚠️ Não consegui interpretar sua mensagem agora. Tente novamente em instantes."
 
+    # Keep network calls and parallel read-only queries outside the transaction.
+    writes = extraction.intent in {"create_expense", "create_income", "correct", "delete"}
+    scope = (
+        repo.telegram_update(user.id, telegram_update_id)
+        if writes and telegram_update_id is not None
+        else nullcontext(repo)
+    )
+    async with scope as ledger:
+        if ledger is None:
+            return ""
+        return await _apply_intent(extraction, user, today, text, source, ledger)
+
+
+async def _apply_intent(
+    extraction: ExtractionResult,
+    user: User,
+    today: str,
+    text: str,
+    source: str,
+    repo: FinanceRepository,
+) -> str:
     if extraction.intent in {"create_expense", "create_income"}:
         transaction = extraction.transaction
         amount = parse_amount(transaction.amount if transaction else None)

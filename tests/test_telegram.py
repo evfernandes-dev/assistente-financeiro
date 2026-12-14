@@ -1,3 +1,5 @@
+import asyncio
+
 from app.models import TelegramAudioFile
 from app.telegram import handle_telegram_update, split_message
 from tests.fakes import FakeGroq, FakeTelegram, InMemoryRepository
@@ -61,6 +63,27 @@ async def test_processa_mensagem_de_texto() -> None:
     assert "Gasto registrado: Mercado" in reply
     assert len(repo.transactions) == 1
     assert repo.transactions[0].user_id == repo.users[0].id
+
+
+async def test_reentrega_nao_repete_alteracoes() -> None:
+    repo = InMemoryRepository()
+    telegram = FakeTelegram()
+    groq = FakeGroq(
+        {
+            "intent": "create_expense",
+            "transaction": {"amount": 87.5, "description": "Mercado"},
+        }
+    )
+    update = _text_update("mercado 87,50")
+
+    async def deliver(event: dict) -> None:
+        await handle_telegram_update(event, repo=repo, groq=groq, telegram=telegram)
+
+    await asyncio.gather(deliver(update), deliver(update))
+    assert len(repo.transactions) == len(repo.audit) == len(telegram.messages) == 1
+
+    await deliver({**update, "update_id": 2})
+    assert len(repo.transactions) == len(repo.audit) == len(telegram.messages) == 2
 
 
 async def test_processa_audio_ate_criar_lancamento() -> None:

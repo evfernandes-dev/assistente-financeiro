@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from contextlib import asynccontextmanager
 from typing import Any
 
 from app.models import (
@@ -19,9 +20,23 @@ class InMemoryRepository:
     def __init__(self) -> None:
         self.users: list[User] = []
         self.transactions: list[Transaction] = []
+        self._updates: set[tuple[str, int]] = set()
         self.audit: list[dict[str, Any]] = []
         self._user_seq = 0
         self._tx_seq = 0
+
+    @asynccontextmanager
+    async def telegram_update(self, user_id: str, update_id: int):
+        key = (user_id, update_id)
+        if key in self._updates:
+            yield None
+            return
+        self._updates.add(key)
+        try:
+            yield self
+        except BaseException:
+            self._updates.remove(key)
+            raise
 
     async def ensure_user(
         self,

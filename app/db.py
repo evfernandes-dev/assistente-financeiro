@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import AsyncIterator
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -11,6 +13,10 @@ from .models import CategoryTotal, Kind, MonthlySummary, Transaction, User
 
 
 class FinanceRepository(Protocol):
+    def telegram_update(
+        self, user_id: str, update_id: int
+    ) -> AbstractAsyncContextManager[FinanceRepository | None]: ...
+
     async def ensure_user(
         self,
         telegram_id: int | str,
@@ -126,6 +132,7 @@ class PostgresRepository:
     def __init__(self, database_url: str) -> None:
         self._database_url = database_url
         self._pool: asyncpg.Pool | None = None
+        self._connection: asyncpg.Connection | None = None
 
     async def connect(self) -> None:
         self._pool = await asyncpg.create_pool(
@@ -140,17 +147,34 @@ class PostgresRepository:
             await self._pool.close()
             self._pool = None
 
-    async def _fetch(self, query: str, *args: Any) -> list[asyncpg.Record]:
+    @asynccontextmanager
+    async def telegram_update(
+        self, user_id: str, update_id: int
+    ) -> AsyncIterator[PostgresRepository | None]:
+        """Commit the update ID and ledger change together, or roll back both."""
         if self._pool is None:
             raise RuntimeError("Banco de dados não conectado")
-        async with self._pool.acquire() as connection:
-            return await connection.fetch(query, *args)
+        async with self._pool.acquire() as connection, connection.transaction():
+            claimed = await connection.fetchval(
+                """
+                insert into telegram_updates (user_id, update_id) values ($1, $2)
+                on conflict do nothing returning true
+                """,
+                user_id,
+                update_id,
+            )
+            if not claimed:
+                yield None
+                return
+            writer = PostgresRepository(self._database_url)
+            writer._connection = connection
+            yield writer
 
-    async def _execute(self, query: str, *args: Any) -> None:
-        if self._pool is None:
+    async def _fetch(self, query: str, *args: Any) -> list[asyncpg.Record]:
+        db = self._connection or self._pool
+        if db is None:
             raise RuntimeError("Banco de dados não conectado")
-        async with self._pool.acquire() as connection:
-            await connection.execute(query, *args)
+        return await db.fetch(query, *args)
 
     async def ensure_user(
         self,
@@ -173,7 +197,7 @@ class PostgresRepository:
         )
         user = _user_from_record(rows[0])
 
-        await self._execute(
+        await self._fetch(
             """
             insert into categories (user_id, name, kind)
             select $1::uuid, c.name, c.kind

@@ -329,36 +329,31 @@ async def handle_financial_message(
             return "📭 Não encontrei nenhum lançamento para corrigir."
 
         field = extraction.correction.field if extraction.correction else None
-        new_value = extraction.correction.new_value if extraction.correction else None
         transaction = extraction.transaction
-        changes: dict[str, object] = {}
+        if field:
+            values: dict[str, object] = {field: extraction.correction.new_value}
+        elif transaction:
+            values = {
+                "amount": transaction.amount,
+                "description": transaction.description,
+                "category": transaction.category,
+            }
+        else:
+            values = {}
 
-        amount = (
-            parse_amount(new_value)
-            if field == "amount"
-            else parse_amount(transaction.amount if transaction else None)
-        )
-        if amount is not None and 0 < amount <= MAX_AMOUNT:
-            changes["amount"] = amount
-        elif field == "amount":
+        amount = parse_amount(values.get("amount"))
+        if amount is not None and not 0 < amount <= MAX_AMOUNT:
+            amount = None
+        if field == "amount" and amount is None:
             return "🤔 Não entendi o novo valor. Escreva só o número, como 87,50 ou 2000."
 
-        if field == "description" and new_value:
-            changes["description"] = new_value
-        elif transaction and transaction.description:
-            changes["description"] = transaction.description
-
-        if field == "category":
-            category = normalise_category(new_value)
-            if category:
-                changes["category_name"] = category
-        elif transaction and transaction.category:
-            changes["category_name"] = transaction.category
-
-        if field == "date" and new_value:
-            date = parse_date(new_value)
-            if date:
-                changes["occurred_at"] = date
+        parsed = {
+            "amount": amount,
+            "description": values.get("description"),
+            "category_name": normalise_category(values.get("category")),
+            "occurred_at": parse_date(values.get("date")),
+        }
+        changes = {name: value for name, value in parsed.items() if value}
 
         if not changes:
             return "🤔 Não entendi o que devo corrigir. Diga o campo e o novo valor."

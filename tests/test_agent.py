@@ -345,6 +345,35 @@ async def test_corrigir_para_2_mil_pede_o_valor_de_novo_sem_gravar() -> None:
     assert transaction.status == "confirmed"
 
 
+@pytest.mark.parametrize(
+    ("field", "new_value", "changed"),
+    [
+        ("amount", "1.800", {"amount_cents": 180000}),
+        ("description", "Teclado", {"description": "Teclado"}),
+        ("category", "Lazer", {"category_name": "Lazer"}),
+        ("date", "2026-10-30", {"occurred_at": "2026-10-30"}),
+    ],
+)
+async def test_corrige_so_o_campo_pedido(field: str, new_value: str, changed: dict) -> None:
+    # A IA às vezes repete o lançamento inteiro junto da correção.
+    extracted = {"amount": 5, "description": "Outra coisa", "category": "Outros"}
+    _, transaction = await _correct_last({"field": field, "new_value": new_value}, extracted)
+
+    original = {
+        "amount_cents": 200000,
+        "description": "Notebook",
+        "category_name": "Educação",
+        "occurred_at": "2026-10-31",
+    }
+    assert {name: getattr(transaction, name) for name in original} == original | changed
+
+
+async def test_corrige_sem_campo_definido_usa_o_que_foi_extraido() -> None:
+    _, transaction = await _correct_last({}, {"amount": 1500, "description": "Tablet"})
+
+    assert (transaction.amount_cents, transaction.description) == (150000, "Tablet")
+
+
 async def test_corrige_sem_lancamentos() -> None:
     repo = InMemoryRepository()
     user = await _create_user(repo)

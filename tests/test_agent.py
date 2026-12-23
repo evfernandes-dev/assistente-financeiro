@@ -318,6 +318,33 @@ async def test_corrige_e_exclui_ultimo_lancamento() -> None:
     assert created.id == repo.transactions[0].id
 
 
+async def _correct_last(correction: dict, transaction: dict | None = None):
+    repo = InMemoryRepository()
+    user = await _create_user(repo)
+    await repo.create_transaction(
+        user_id=user.id,
+        kind="expense",
+        amount=2000,
+        description="Notebook",
+        category="Educação",
+        occurred_at="2026-10-31",
+        source="text",
+    )
+    extraction = {"intent": "correct", "correction": correction, "transaction": transaction}
+    reply = await handle_financial_message(
+        user=user, text="corrige", source="text", repo=repo, groq=FakeGroq(extraction)
+    )
+    return reply, repo.transactions[0]
+
+
+async def test_corrigir_para_2_mil_pede_o_valor_de_novo_sem_gravar() -> None:
+    reply, transaction = await _correct_last({"field": "amount", "new_value": "2 mil"})
+
+    assert "Não entendi o novo valor" in reply
+    assert transaction.amount_cents == 200000
+    assert transaction.status == "confirmed"
+
+
 async def test_corrige_sem_lancamentos() -> None:
     repo = InMemoryRepository()
     user = await _create_user(repo)

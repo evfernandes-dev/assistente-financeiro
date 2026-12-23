@@ -18,6 +18,17 @@ def test_parse_amount_interpreta_formatos_brasileiros() -> None:
     assert parse_amount("R$ 1.200,50") == 1200.5
     assert parse_amount("1.200") == 1200
     assert parse_amount("90 reais") == 90
+    assert parse_amount("R$ 1.234,56") == 1234.56
+    assert parse_amount("87.5") == 87.5
+    assert parse_amount("1234.56") == 1234.56
+    assert parse_amount("90.") == 90
+
+
+@pytest.mark.parametrize(
+    "text", ["2 mil", "2k", "1,5 milhão", "uns 50", "50 e 30", "10x de 90", "-50", "1,234.56"]
+)
+def test_parse_amount_recusa_texto_que_nao_e_claramente_um_numero(text: str) -> None:
+    assert parse_amount(text) is None
 
 
 def test_parse_amount_rejeita_valores_invalidos() -> None:

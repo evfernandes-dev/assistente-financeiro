@@ -40,6 +40,15 @@ MAX_TEXT_LENGTH = 4000
 MAX_DESCRIPTION_LENGTH = 200
 MAX_AMOUNT = 20_000_000
 
+# "R$ 1.234,56", "1.200", "87,50", "87.5" ou "90 reais". Com qualquer outra palavra, como em
+# "2 mil", o texto não é claramente um número.
+AMOUNT_PATTERN = re.compile(
+    r"(?:R\$)?\s*"
+    r"(?:(?P<brazilian>(?:[1-9]\d{0,2}(?:\.\d{3})+|\d+)(?:,\d{1,2})?)|(?P<dotted>\d+\.\d{1,2}))"
+    r"\s*(?:reais|real)?\.?",
+    re.IGNORECASE,
+)
+
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 
 
@@ -63,18 +72,11 @@ def parse_amount(value: object) -> float | None:
     if not isinstance(value, str):
         return None
 
-    cleaned = re.sub(r"[^\d,.]", "", value)
-    cleaned = re.sub(r"\.(?=\d{3}(?:\D|$))", "", cleaned)
-    cleaned = cleaned.replace(",", ".")
-
-    if not cleaned:
+    match = AMOUNT_PATTERN.fullmatch(value.strip())
+    if match is None:
         return None
 
-    try:
-        parsed = float(cleaned)
-    except ValueError:
-        return None
-
+    parsed = float(match["dotted"] or match["brazilian"].replace(".", "").replace(",", "."))
     return parsed if math.isfinite(parsed) else None
 
 
@@ -338,6 +340,8 @@ async def handle_financial_message(
         )
         if amount is not None and 0 < amount <= MAX_AMOUNT:
             changes["amount"] = amount
+        elif field == "amount":
+            return "🤔 Não entendi o novo valor. Escreva só o número, como 87,50 ou 2000."
 
         if field == "description" and new_value:
             changes["description"] = new_value

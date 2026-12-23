@@ -27,6 +27,18 @@ uvicorn app.main:app --reload
 
 The bot needs an always-on host such as Render, Railway or Fly.io.
 
+### Register the webhook
+
+Telegram only delivers messages after you register the public HTTPS address of the app. `secret_token` must be the same value as `TELEGRAM_WEBHOOK_SECRET` (letters, digits, `_` and `-` only):
+
+```bash
+curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -d "url=https://<your-host>/telegram/webhook" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+```
+
+Telegram sends the secret back in the `X-Telegram-Bot-Api-Secret-Token` header, and the app answers 401 to any request without it. To check the registration, open `https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo`.
+
 ## Tests
 
 ```powershell
